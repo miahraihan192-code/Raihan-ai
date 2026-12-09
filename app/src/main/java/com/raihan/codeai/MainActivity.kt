@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -13,11 +14,31 @@ import android.widget.*
 class MainActivity : Activity() {
 
     private val gold = Color.rgb(224, 184, 91)
-    private val bg = Color.rgb(13, 16, 23)
-    private val panel = Color.rgb(25, 29, 39)
+    private val bg = Color.rgb(12, 13, 17)
+    private val card = Color.rgb(29, 30, 36)
     private lateinit var messages: LinearLayout
-    private lateinit var input: EditText
     private lateinit var scroll: ScrollView
+    private lateinit var input: EditText
+    private lateinit var welcome: LinearLayout
+
+    private fun rounded(color: Int, radius: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius
+        }
+    }
+
+    private fun text(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false
+    ) = TextView(this).apply {
+        text = value
+        textSize = size
+        setTextColor(color)
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,122 +48,197 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
 
-        val header = TextView(this).apply {
-            text = "✦  RAIHAN CODE AI"
-            textSize = 22f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(gold)
-            gravity = Gravity.CENTER
-            setPadding(12, 20, 12, 20)
+        // Header
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(18, 16, 18, 16)
         }
+
+        val brand = text("✦ RAIHAN CODE AI", 20f, gold, true)
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+
+        val newChat = Button(this).apply {
+            text = "+ New"
+            setTextColor(gold)
+            background = rounded(card, 28f)
+            setOnClickListener { newChat() }
+        }
+        header.addView(newChat)
         root.addView(header)
 
-        val subtitle = TextView(this).apply {
-            text = "Claude AI • Creative Studio"
-            textSize = 12f
-            setTextColor(Color.LTGRAY)
-            gravity = Gravity.CENTER
-            setPadding(8, 0, 8, 14)
+        val line = View(this).apply {
+            setBackgroundColor(Color.rgb(55, 48, 34))
         }
-        root.addView(subtitle)
+        root.addView(line, LinearLayout.LayoutParams(-1, 1))
 
+        // Chat area
         scroll = ScrollView(this)
         messages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14, 12, 14, 12)
+            setPadding(18, 22, 18, 20)
+        }
+        scroll.addView(messages)
+
+        welcome = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(20, 25, 20, 25)
         }
 
-        scroll.addView(messages)
-        root.addView(scroll, LinearLayout.LayoutParams(
-            -1, 0, 1f
-        ))
+        val welcomeTitle = text("Hello, Creator ✨", 27f, Color.WHITE, true)
+        welcomeTitle.gravity = Gravity.CENTER
+        welcome.addView(welcomeTitle)
 
-        addMessage(
-            "नमस्ते! मैं RAIHAN CODE AI हूँ। 😊\n\n" +
-            "आप मुझसे कोडिंग, फोटो, वीडियो एडिटिंग और 3D क्रिएशन के बारे में पूछ सकते हैं।\n\n" +
-            "फोटो या वीडियो भेजने के लिए + बटन दबाएँ।",
-            false
+        val welcomeSub = text(
+            "What can I help you create today?",
+            15f, Color.LTGRAY
+        )
+        welcomeSub.gravity = Gravity.CENTER
+        welcomeSub.setPadding(0, 10, 0, 28)
+        welcome.addView(welcomeSub)
+
+        val suggestions = listOf(
+            "✦  Create an AI image",
+            "▶  Edit my video",
+            "⌘  Write some code",
+            "◇  Create a 3D cartoon"
         )
 
-        val tools = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(8, 6, 8, 6)
+        suggestions.forEach { suggestion ->
+            val item = TextView(this).apply {
+                text = suggestion
+                textSize = 15f
+                setTextColor(gold)
+                setPadding(18, 16, 18, 16)
+                background = rounded(card, 22f)
+                setOnClickListener {
+                    input.setText(suggestion.substring(3))
+                    input.setSelection(input.text.length)
+                }
+            }
+            val lp = LinearLayout.LayoutParams(-1, -2)
+            lp.setMargins(0, 6, 0, 6)
+            welcome.addView(item, lp)
+        }
+
+        messages.addView(welcome)
+
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // Bottom composer
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 10, 12, 8)
+            setBackgroundColor(bg)
+        }
+
+        val composer = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(8, 5, 8, 5)
+            background = rounded(card, 32f)
         }
 
         val attach = Button(this).apply {
             text = "+"
-            textSize = 22f
+            textSize = 23f
             setTextColor(gold)
-            setBackgroundColor(panel)
+            background = rounded(card, 50f)
             setOnClickListener { chooseFile() }
         }
+        composer.addView(attach, LinearLayout.LayoutParams(48, 48))
 
         input = EditText(this).apply {
-            hint = "Message RAIHAN CODE AI..."
-            setHintTextColor(Color.GRAY)
-            setTextColor(Color.WHITE)
+            hint = "Ask anything..."
             textSize = 15f
-            setPadding(12, 8, 12, 8)
-            setBackgroundColor(panel)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.GRAY)
+            setPadding(10, 8, 5, 8)
+            background = null
             minLines = 1
             maxLines = 4
         }
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+
+        val voice = Button(this).apply {
+            text = "🎤"
+            textSize = 17f
+            background = null
+            setOnClickListener {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Voice feature will be connected later",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        composer.addView(voice, LinearLayout.LayoutParams(45, 48))
 
         val send = Button(this).apply {
             text = "➤"
             textSize = 20f
             setTextColor(Color.BLACK)
-            setBackgroundColor(gold)
+            background = rounded(gold, 50f)
             setOnClickListener { sendMessage() }
         }
+        composer.addView(send, LinearLayout.LayoutParams(48, 48))
 
-        tools.addView(attach, LinearLayout.LayoutParams(48, 52))
-        tools.addView(input, LinearLayout.LayoutParams(
-            0, 52, 1f
-        ).apply {
-            setMargins(6, 0, 6, 0)
-        })
-        tools.addView(send, LinearLayout.LayoutParams(58, 52))
+        bottom.addView(composer)
 
-        root.addView(tools)
+        val footer = text(
+            "RAIHAN CODE AI can make mistakes. Check important information.",
+            10f, Color.GRAY
+        )
+        footer.gravity = Gravity.CENTER
+        footer.setPadding(4, 9, 4, 3)
+        bottom.addView(footer)
+
+        root.addView(bottom)
         setContentView(root)
     }
 
-    private fun addMessage(message: String, isUser: Boolean) {
+    private fun addMessage(value: String, user: Boolean) {
         val bubble = TextView(this).apply {
-            text = message
+            text = value
             textSize = 15f
-            setTextColor(if (isUser) Color.BLACK else Color.WHITE)
-            setPadding(15, 12, 15, 12)
-            setBackgroundColor(if (isUser) gold else panel)
+            setTextColor(if (user) Color.BLACK else Color.WHITE)
+            setPadding(16, 13, 16, 13)
+            background = rounded(
+                if (user) gold else card, 24f
+            )
         }
 
         val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = if (isUser) Gravity.END else Gravity.START
-            setPadding(0, 6, 0, 6)
+            gravity = if (user) Gravity.END else Gravity.START
+            setPadding(0, 7, 0, 7)
             addView(bubble, LinearLayout.LayoutParams(
                 (resources.displayMetrics.widthPixels * 0.82f).toInt(),
                 -2
             ))
         }
 
+        welcome.visibility = View.GONE
         messages.addView(row)
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun sendMessage() {
-        val text = input.text.toString().trim()
-        if (text.isEmpty()) return
+        val message = input.text.toString().trim()
+        if (message.isEmpty()) return
 
-        addMessage(text, true)
+        addMessage(message, true)
         input.text.clear()
 
         addMessage(
-            "आपका संदेश प्राप्त हुआ। Claude AI API कनेक्ट होने के बाद मैं जवाब दे सकूँगा।",
+            "आपका संदेश मिल गया है। असली AI जवाब के लिए Claude API और सुरक्षित Backend जोड़ना बाकी है।",
             false
         )
+    }
+
+    private fun newChat() {
+        messages.removeAllViews()
+        messages.addView(welcome)
+        welcome.visibility = View.VISIBLE
+        input.setText("")
     }
 
     private fun chooseFile() {
@@ -150,7 +246,7 @@ class MainActivity : Activity() {
             type = "*/*"
             putExtra(
                 Intent.EXTRA_MIME_TYPES,
-                arrayOf("image/*", "video/*")
+                arrayOf("image/*", "video/*", "application/pdf")
             )
             addCategory(Intent.CATEGORY_OPENABLE)
         }
@@ -167,7 +263,7 @@ class MainActivity : Activity() {
 
         if (requestCode == 100 && resultCode == RESULT_OK) {
             val uri = data?.data ?: return
-            addMessage("📎 File selected: $uri", true)
+            addMessage("📎 File selected: ${uri.lastPathSegment}", true)
         }
     }
 }
