@@ -78,7 +78,7 @@ light.data.shape = 'DISK'
 light.data.size = 5
 
 scene = bpy.context.scene
-scene.scene.render.engine = 'BLENDER_EEVEE'
+scene.scene.render.engine = 'BLENDER_EEVEE_NEXT'
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 100
