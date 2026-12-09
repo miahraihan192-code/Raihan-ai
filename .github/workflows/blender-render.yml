@@ -1,3 +1,4 @@
+
 name: RAIHAN Blender Cloud Render
 
 on:
@@ -9,14 +10,21 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y \
+            blender \
+            libegl1 \
+            libgl1 \
+            libxrender1 \
+            libxext6 \
+            libsm6
 
       - name: Render 3D Character
         run: |
