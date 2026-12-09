@@ -20,7 +20,7 @@ jobs:
 
       - name: Render 3D Character
         run: |
-          blender -b -t 2 -P cloud/blender/test_scene.py
+          blender -b -t 2 -P test_scene.py
           mkdir -p output/cloud
           cp /tmp/raihan_test.png output/cloud/
 
