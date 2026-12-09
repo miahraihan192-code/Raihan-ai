@@ -16,7 +16,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1
+          sudo apt-get install -y blender libegl1 libegl-mesa0 libgl1-mesa-dri libglx-mesa0
 
       - name: Render 3D Character
         run: |
